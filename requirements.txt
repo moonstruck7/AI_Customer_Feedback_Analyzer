@@ -1,0 +1,33 @@
+# Web API & Server
+fastapi
+uvicorn[standard]
+pydantic-settings
+python-multipart
+python-jose[cryptography]
+passlib[bcrypt]
+
+# Database & Migrations
+sqlalchemy
+psycopg2-binary
+pgvector
+alembic
+
+# Background Jobs & Scheduling
+apscheduler
+
+# NLP & ML
+transformers
+torch
+sentence-transformers
+scikit-learn
+hdbscan
+numpy
+pandas
+
+# Dashboard
+streamlit
+plotly
+httpx
+
+# Testing
+pytest
