@@ -16,8 +16,12 @@ env/
 .ruff_cache/
 
 # Data (gitignored per project layout)
-data/raw/
+data/raw/*
+!data/raw/.gitkeep
 data/feedback_all.csv
+data/feedback_clean.csv
+data/feedback_processed.csv
+data/gold_predictions.csv
 
 # IDE / OS
 .vscode/
