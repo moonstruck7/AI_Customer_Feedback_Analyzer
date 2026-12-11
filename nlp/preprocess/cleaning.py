@@ -14,13 +14,11 @@ Design notes
 import hashlib
 import html
 import re
-import sys
-from turtle import pd
 import unicodedata
 
 _LIT_ESC_U = re.compile(r"\\u([0-9a-fA-F]{4})")   # literal "\u00f1" in exported text
 _LIT_WS = re.compile(r"\\[nrt]")                    # literal "\n", "\r", "\t"
-_LIT_QUOTE = re.compile(r"\\([\"'])")               # literal \" and \'{
+_LIT_QUOTE = re.compile(r"\\([\"'])")               # literal \" and \'
 _TAG = re.compile(r"<[^>\n]{1,200}>")
 _URL = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
 _PLACEHOLDER = re.compile(r"\{\{[^{}]{1,60}\}\}")   # e.g. {{Order Number}}
@@ -78,8 +76,7 @@ def dedupe(records):
 def main():  # python -m nlp.preprocess.cleaning data/feedback_all.csv data/feedback_clean.csv
     import sys
     import pandas as pd
-    src = sys.argv[1] if len(sys.argv) > 1 else "data/feedback_all.csv"
-    dst = sys.argv[2] if len(sys.argv) > 2 else "data/feedback_clean.csv"
+    src, dst = sys.argv[1], sys.argv[2]
     df = pd.read_csv(src)
     df["clean_text"] = df["text"].map(clean_text)
     df["text_hash"] = df["clean_text"].map(lambda c: text_hash(c) if c else None)
