@@ -6,7 +6,9 @@ Setup (PowerShell, same window):
     $env:GEMINI_MODEL   = "a free-tier model name shown in Google AI Studio"
 Run:
     python scripts/score_gold_cascade.py [labels_file]      (default data/gold_labels.csv)
-Optional: $env:CONF_THRESHOLD = "0.60" to test the poster value; $env:LLM_MAX_REQUESTS_PER_DAY = "100".
+Optional: $env:CONF_THRESHOLD = "0.60" to test the poster value; $env:LLM_MAX_REQUESTS_PER_DAY = "100";
+          $env:EDGE_ROUTING = "1" to also route sarcasm cues and rating/label mismatches (ratings are looked up
+          in data/feedback_all.csv). Off by default; the headline number is the default run.
 Writes data/<name>_cascade.csv. Never commit your key.
 """
 import os
@@ -22,13 +24,18 @@ from nlp.sentiment import CONF_THRESHOLD, Cascade, GeminiCompleter, LLMFallback,
 
 CLASSES = ["negative", "neutral", "positive"]
 GOLD = sys.argv[1] if len(sys.argv) > 1 else "data/gold_labels.csv"
-OUT = f"data/{Path(GOLD).stem.replace('_labels', '')}_cascade.csv"
+EDGE = os.getenv("EDGE_ROUTING") == "1"
+OUT = f"data/{Path(GOLD).stem.replace('_labels', '')}_cascade{'_edge' if EDGE else ''}.csv"
 df = pd.read_csv(GOLD)
 df = df[df["label"].isin(CLASSES)].reset_index(drop=True)
 
 fb = LLMFallback(GeminiCompleter(), max_requests_per_day=int(os.getenv("LLM_MAX_REQUESTS_PER_DAY", "100")))
-cascade = Cascade(SentimentModel(), fb)
-rows = analyze_texts(df["text"].tolist(), cascade=cascade)
+ratings = None
+if EDGE:
+    pool = pd.read_csv("data/feedback_all.csv")[["text", "rating"]].drop_duplicates("text")
+    ratings = df.merge(pool, on="text", how="left")["rating"].tolist()
+cascade = Cascade(SentimentModel(), fb, edge_routing=EDGE)
+rows = analyze_texts(df["text"].tolist(), cascade=cascade, ratings=ratings)
 
 r = pd.DataFrame(rows)
 df["local_pred"], df["final_pred"] = r["local_label"], r["label"]
@@ -38,7 +45,8 @@ df.to_csv(OUT, index=False)
 
 local_ok, final_ok = df["local_pred"] == df["label"], df["final_pred"] == df["label"]
 routed = df["reason"].notna()
-print(f"\nThreshold {CONF_THRESHOLD}; {len(df)} rows; routed to LLM: {int(routed.sum())} "
+print(f"\nEdge routing: {'ON' if EDGE else 'off'}")
+print(f"Threshold {CONF_THRESHOLD}; {len(df)} rows; routed to LLM: {int(routed.sum())} "
       f"(status done: {int((df['status'] == 'done').sum())}, unavailable: {int((df['status'] == 'unavailable').sum())})")
 print(f"Local-only accuracy: {local_ok.mean():.1%}")
 print(f"Cascade accuracy:    {final_ok.mean():.1%}")
