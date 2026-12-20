@@ -36,3 +36,28 @@ def test_hinglish():
 
 def test_italian():
     assert lang("Questo dvd è musica e teatro, la collaborazione rende questo dvd imperdibile e davvero bellissimo") == "it"
+
+
+def test_short_marathi_latin():
+    assert detect_language("mast ahye") == ("mr-Latn", 0.7)
+    assert lang("khup chhan service aahe") == "mr-Latn"
+
+
+def test_short_hinglish_strong_marker():
+    assert lang("bht ach app h") == "hi-Latn"
+    assert lang("bakwas service") == "hi-Latn"
+
+
+def test_short_english_not_flagged():
+    for t in ["superb", "good app", "Best", "the mast of the ship", "delivery was late again", "I have not received it"]:
+        assert lang(t) == "en", t
+
+
+def test_short_english_not_misread_as_other_language():
+    # langdetect alone returns nl / ro / pl for these
+    for t in ["delivers, whenever u need", "superb service", "nice good", "very nice payment app", "fast delivery thx"]:
+        assert lang(t) == "en", t
+
+
+def test_long_ascii_non_english_still_detected():
+    assert lang("El servicio fue muy malo y la comida llego fria despues de una hora de espera") == "es"

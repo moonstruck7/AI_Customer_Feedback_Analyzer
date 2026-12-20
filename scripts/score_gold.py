@@ -1,8 +1,8 @@
 """Run the sentiment model on your 100 hand-labelled rows and report accuracy.
 
-    python scripts/score_gold.py
-Reads  data/gold_labels.csv   (columns: id, text, source, label)
-Writes data/gold_predictions.csv
+    python scripts/score_gold.py [labels_file]      (default data/gold_labels.csv)
+Reads  the labels file   (columns: id, text, source, label)
+Writes data/<name>_predictions.csv   (gold_labels.csv -> gold_predictions.csv)
 """
 import sys
 from pathlib import Path
@@ -16,7 +16,9 @@ from nlp.sentiment import SentimentModel
 
 CLASSES = ["negative", "neutral", "positive"]
 
-df = pd.read_csv("data/gold_labels.csv")
+GOLD = sys.argv[1] if len(sys.argv) > 1 else "data/gold_labels.csv"
+OUT = f"data/{Path(GOLD).stem.replace('_labels', '')}_predictions.csv"
+df = pd.read_csv(GOLD)
 df = df[df["label"].isin(CLASSES)].reset_index(drop=True)
 print(f"{len(df)} labelled rows")
 
@@ -25,7 +27,7 @@ res = SentimentModel().predict_batch(df["clean_text"].tolist())
 df["pred"] = [r.label for r in res]
 df["score"] = [r.score for r in res]
 df["confidence"] = [r.confidence for r in res]
-df.to_csv("data/gold_predictions.csv", index=False)
+df.to_csv(OUT, index=False)
 
 acc = (df["pred"] == df["label"]).mean()
 f1s = []
