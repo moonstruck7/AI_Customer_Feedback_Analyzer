@@ -1,0 +1,97 @@
+(.venv) PS D:\AI_Customer_Feedback_Analyzer> python scripts/score_gold.py data/third_labelled_fixed.csv
+100 labelled rows
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 201/201 [00:00<00:00, 4317.20it/s]
+[transformers] RobertaForSequenceClassification LOAD REPORT from: cardiffnlp/twitter-roberta-base-sentiment-latest
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+roberta.pooler.dense.bias   | UNEXPECTED |  | 
+roberta.pooler.dense.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:   can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+Accuracy: 76.0%   Macro-F1: 0.707
+
+Confusion matrix (rows = your label, columns = model):
+pred      negative  neutral  positive
+label                                
+negative        25        2         2
+neutral         15       10         3
+positive         0        2        41
+
+Accuracy by source:
+source
+amazon       0.92
+playstore    0.92
+ticket       0.40
+yelp         0.80
+Name: ok, dtype: float64
+
+Low-confidence rows (< 0.60): 15
+
+Wrong predictions:
+ id    source    label     pred   score  confidence
+201    amazon positive  neutral  0.2015      0.5441
+202    amazon negative  neutral  0.0314      0.3609
+226 playstore positive  neutral  0.0855      0.6794
+246 playstore negative positive  0.3765      0.5281
+251    ticket  neutral negative -0.4636      0.4889
+252    ticket  neutral negative -0.6437      0.6604
+253    ticket  neutral negative -0.4491      0.4948
+256    ticket  neutral negative -0.4634      0.5054
+257    ticket  neutral negative -0.5097      0.5298
+258    ticket  neutral negative -0.3756      0.5590
+259    ticket  neutral negative -0.6543      0.6696
+260    ticket  neutral negative -0.3079      0.6233
+261    ticket  neutral negative -0.9060      0.9157
+262    ticket  neutral negative -0.5937      0.6101
+266    ticket  neutral negative -0.7808      0.7880
+269    ticket  neutral negative -0.5281      0.5558
+271    ticket  neutral negative -0.8673      0.8789
+272    ticket  neutral negative -0.6008      0.6203
+273    ticket  neutral negative -0.5076      0.5311
+279      yelp  neutral positive  0.9234      0.9320
+284      yelp negative positive  0.8662      0.8799
+286      yelp  neutral positive  0.5255      0.7152
+297      yelp negative  neutral -0.0243      0.6549
+299      yelp  neutral positive  0.4404      0.5866
+(.venv) PS D:\AI_Customer_Feedback_Analyzer> python scripts/score_gold_cascade.py data/third_labelled_fixed.csv
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 201/201 [00:00<00:00, 5631.52it/s]
+[transformers] RobertaForSequenceClassification LOAD REPORT from: cardiffnlp/twitter-roberta-base-sentiment-latest
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+roberta.pooler.dense.bias   | UNEXPECTED |  | 
+roberta.pooler.dense.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:   can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+Edge routing: off
+Threshold 0.7; 100 rows; routed to LLM: 25 (status done: 25, unavailable: 0)
+Local-only accuracy: 76.0%
+Cascade accuracy:    93.0%
+Errors fixed by LLM: 17   correct answers broken by LLM: 0
+On routed rows only: local 28.0% -> cascade 96.0%
+
+Cascade accuracy by source:
+source
+amazon       1.00
+playstore    1.00
+ticket       0.88
+yelp         0.84
+dtype: float64
+
+LLM requests used today: 3   stats: {'requests': 3, 'cache_hits': 0, 'scored': 25, 'failed': 0, 'cap_skipped': 0}
+
+Still wrong after cascade:
+ id source    label local_pred final_pred source_used         reason
+261 ticket  neutral   negative   negative       local            NaN
+266 ticket  neutral   negative   negative       local            NaN
+271 ticket  neutral   negative   negative       local            NaN
+279   yelp  neutral   positive   positive       local            NaN
+284   yelp negative   positive   positive       local            NaN
+286   yelp  neutral   positive   positive       local            NaN
+299   yelp  neutral   positive   negative         llm low_confidence
+(.venv) PS D:\AI_Customer_Feedback_Analyzer> 
