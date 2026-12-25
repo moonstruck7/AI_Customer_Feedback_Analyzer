@@ -48,8 +48,7 @@ def test_batch_order_and_empties():
     res = m.predict_batch(["I love it", "", None, "I hate it", "ok"])
     assert [r.label for r in res] == ["positive", "neutral", "neutral", "negative", "neutral"]
     assert res[1].confidence == 0.0 and res[2].confidence == 0.0
-    assert pipe.seen == ["I love it", "I hate it", "ok"]   # empties never reach the model
-
+    assert pipe.seen == ["ok", "I love it", "I hate it"]   # shortest first; empties never reach the model
 
 def test_all_empty_does_not_load_model():
     m = SentimentModel()   # no pipe: would try to import transformers if it were loaded

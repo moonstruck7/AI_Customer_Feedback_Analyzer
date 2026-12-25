@@ -78,7 +78,7 @@ class SentimentModel:
         """Results in the same order as texts. Empty/non-string texts give a neutral, 0-confidence result."""
         texts = list(texts)
         results = [score_from_probs({})] * len(texts)
-        idx = [i for i, t in enumerate(texts) if isinstance(t, str) and t.strip()]
+        idx = sorted((i for i, t in enumerate(texts) if isinstance(t, str) and t.strip()),key=lambda i: len(texts[i]))
         if not idx:
             return results
         pipe = self._load()
