@@ -1,0 +1,5 @@
+Model: gemini-helium   threshold: 0.7
+Local model only: 224.4 s per 1,000 items
+Full cascade: 351.0 s for 100 items (about 3510 s per 1,000)
+LLM fallback: 30/100 = 30%   unavailable: 0
+LLM stats: {'requests': 6, 'cache_hits': 0, 'scored': 30, 'failed': 0, 'cap_skipped': 0}
